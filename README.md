@@ -32,7 +32,7 @@ jobs:
       pull-requests: write
       issues: read
     steps:
-      - uses: metacall/contributing-action@<commit-sha> # v1.0.0
+      - uses: metacall/contributing-action@<commit-sha> # v0.1.0
         with:
           ready-labels: ready
           require-assignee: true
@@ -44,7 +44,17 @@ Replace `<commit-sha>` with the full commit hash of the release you want, and ke
 Then:
 
 1. Create the `ready` label in the repository.
-2. Allow `pull_request_target` for this workflow. Since December 2, 2026, GitHub blocks `pull_request_target` by default in public repositories, and the workflow fails to start until a repository or organization policy allows it. See GitHub's [changelog entry](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2) and [Control workflow execution](https://docs.github.com/actions/how-tos/administer/control-workflow-execution) for how to set the policy.
+2. Allow `pull_request_target` for this workflow. Since December 2, 2026, GitHub blocks `pull_request_target` by default in public repositories, and the workflow fails to start until a repository or organization policy allows it. See GitHub's [changelog entry](https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2) and [Control workflow execution](https://docs.github.com/actions/how-tos/administer/control-workflow-execution) for details.
+
+   To add a repository policy, open the repository's **Settings**, then **Actions**, **Policies** and **New policy**:
+
+   - **Policy Name**: any name, for example `Allow contributing workflow`.
+   - **Enforcement status**: Active.
+   - **Target workflows**: add a path target for `.github/workflows/contributing.yml`, so the policy covers only this workflow.
+   - **Restrict events**: checked, with `pull_request_target` as the only allowed event. Also add `issues` if you use `label-new-issues`.
+   - **Restrict actors** and **Require lockfile**: unchecked.
+
+   ![The New actions policy form filled in for the contributing workflow](docs/actions-policy.png)
 
 ## How a pull request is checked
 
@@ -106,7 +116,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: metacall/contributing-action@<commit-sha> # v1.0.0
+      - uses: metacall/contributing-action@<commit-sha> # v0.1.0
         with:
           require-assignee: true
           label-new-issues: true
