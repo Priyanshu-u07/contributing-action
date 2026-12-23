@@ -1,0 +1,76 @@
+name: MetaCall Contributing Gate
+description: >-
+  Closes pull requests from outside contributors that are not linked to an
+  open issue a maintainer has marked ready (and, optionally, assigned to the
+  PR author). Optionally labels new issues that are not ready yet.
+author: MetaCall
+
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  github-token:
+    description: Token used to read issues and to comment on and close pull requests.
+    required: false
+    default: ${{ github.token }}
+  ready-labels:
+    description: >-
+      Comma-separated issue labels that mean "a maintainer approved this
+      issue". The linked issue must have at least one of them.
+    required: false
+    default: ready
+  require-assignee:
+    description: Also require the PR author to be assigned to the linked issue ("true" or "false").
+    required: false
+    default: 'false'
+  contributing-url:
+    description: Link to the repository's contribution rules, shown in the closing comment. Leave empty to omit it.
+    required: false
+    default: ''
+  allowlist:
+    description: >-
+      Comma- or newline-separated GitHub usernames that skip the check, for
+      trusted contributors without write access. Bots and users with write
+      access always skip it.
+    required: false
+    default: ''
+  label-new-issues:
+    description: >-
+      On issue events, label issues that have none of the ready labels with
+      needs-ready-label, and remove it once a ready label is added ("true" or
+      "false"). Needs `issues: write`.
+    required: false
+    default: 'false'
+  needs-ready-label:
+    description: Label used by label-new-issues.
+    required: false
+    default: needs-ready
+
+outputs:
+  result:
+    description: 'What the gate did: passed, exempt, closed, labeled or skipped.'
+    value: ${{ steps.gate.outputs.result }}
+  reason:
+    description: Why the pull request was closed, when result is closed.
+    value: ${{ steps.gate.outputs.reason }}
+
+runs:
+  using: composite
+  steps:
+    - id: gate
+      # actions/github-script v9.0.0
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3
+      env:
+        GATE_SCRIPT: ${{ github.action_path }}/src/gate.js
+        GATE_READY_LABELS: ${{ inputs.ready-labels }}
+        GATE_REQUIRE_ASSIGNEE: ${{ inputs.require-assignee }}
+        GATE_CONTRIBUTING_URL: ${{ inputs.contributing-url }}
+        GATE_ALLOWLIST: ${{ inputs.allowlist }}
+        GATE_LABEL_NEW_ISSUES: ${{ inputs.label-new-issues }}
+        GATE_NEEDS_READY_LABEL: ${{ inputs.needs-ready-label }}
+      with:
+        github-token: ${{ inputs.github-token }}
+        script: |
+          const { run, readOptions } = require(process.env.GATE_SCRIPT);
+          await run({ github, context, core, options: readOptions(process.env) });
