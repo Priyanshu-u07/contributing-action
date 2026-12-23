@@ -14,10 +14,10 @@ Proposal and discussion: [metacall/core#1020](https://github.com/metacall/core/i
 
 ## Usage
 
-Add `.github/workflows/pr-gate.yml` to the repository:
+Add `.github/workflows/contributing.yml` to the repository:
 
 ```yaml
-name: PR gate
+name: Contributing
 
 on:
   pull_request_target:
@@ -26,7 +26,7 @@ on:
 permissions: {}
 
 jobs:
-  gate:
+  contributing:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -100,7 +100,7 @@ on:
 permissions: {}
 
 jobs:
-  gate:
+  contributing:
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
