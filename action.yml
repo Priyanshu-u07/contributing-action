@@ -1,4 +1,4 @@
-name: MetaCall Contributing Gate
+name: MetaCall Contributing Action
 description: >-
   Closes pull requests from outside contributors that are not linked to an
   open issue a maintainer has marked ready (and, optionally, assigned to the
